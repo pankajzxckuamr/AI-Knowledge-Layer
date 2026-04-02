@@ -1,0 +1,53 @@
+#!/bin/bash
+
+# AI Knowledge Layer - Docker Compose Setup
+# Run: docker-compose up
+
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./backend/src:/app/src
+    networks:
+      - ai-knowledge
+
+  # Redis Cache (optional, for future use)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - ai-knowledge
+    command: redis-server --appendonly yes
+
+  # PostgreSQL Database (optional, for future user management)
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=ai_user
+      - POSTGRES_PASSWORD=ai_password
+      - POSTGRES_DB=ai_knowledge
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ai-knowledge
+
+networks:
+  ai-knowledge:
+    driver: bridge
+
+volumes:
+  postgres_data:
